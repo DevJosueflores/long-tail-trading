@@ -1,0 +1,47 @@
+:root { --bg:#0b0e14; --panel:#121826; --panel2:#0f1420; --text:#e8ecf3; --muted:#9aa3b2; --green:#14f195; --yellow:#f0b90b; --red:#ff5c5c; --border:#232c3d; --accent:#9945ff; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--text); font:16px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif; }
+.wrap { max-width:960px; margin:0 auto; padding:0 20px; }
+.hero { background:linear-gradient(135deg,#131a2e,#1b1030 60%,#0b2e22); padding:56px 0 40px; border-bottom:1px solid var(--border); }
+.eyebrow { color:var(--green); letter-spacing:.12em; font-size:12px; font-weight:700; margin:0 0 12px; }
+h1 { font-size:44px; margin:0 0 8px; }
+.sub { color:var(--muted); max-width:640px; font-size:18px; }
+.chips span { display:inline-block; border:1px solid var(--border); border-radius:999px; padding:4px 12px; margin:4px 6px 0 0; font-size:13px; color:var(--muted); }
+h2 { font-size:22px; margin:0 0 16px; } h3 { font-size:17px; margin:24px 0 8px; }
+.panel { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:24px; margin:24px 0; }
+.demo-loop { margin-top:32px; }
+.loop-card { background:var(--panel); border:1px solid var(--border); border-radius:14px; overflow:hidden; }
+.loop-card canvas { width:100%; display:block; background:var(--panel2); }
+.loop-body { padding:20px 24px; }
+.loop-token { color:var(--green); font-weight:600; }
+.loop-progress { height:6px; background:#1e2636; border-radius:3px; overflow:hidden; margin:14px 0; }
+.loop-progress div { height:100%; background:var(--green); width:25%; transition:width .5s; }
+.loop-controls { display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
+.dots { display:flex; gap:6px; }
+.loop-dot { width:12px; height:12px; border-radius:50%; border:1px solid var(--muted); background:transparent; cursor:pointer; padding:0; }
+.loop-dot.active { background:var(--green); border-color:var(--green); }
+button { background:#1e2636; color:var(--text); border:1px solid var(--border); border-radius:8px; padding:9px 16px; cursor:pointer; font-size:15px; }
+button.primary { background:var(--green); color:#04120a; border-color:transparent; font-weight:700; }
+button:disabled { opacity:.5; cursor:wait; }
+.big-btn { width:100%; padding:13px; font-size:17px; margin-top:8px; }
+.grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:14px; }
+label { display:flex; flex-direction:column; gap:6px; font-size:14px; color:var(--muted); }
+input, select { background:var(--panel2); color:var(--text); border:1px solid var(--border); border-radius:8px; padding:10px; font-size:15px; width:100%; }
+.source { border:1px solid var(--border); border-radius:10px; margin-top:18px; padding:16px; }
+.source legend { padding:0 8px; color:var(--muted); }
+.source label { flex-direction:row; align-items:center; gap:8px; margin:6px 0; }
+.source input[type=radio] { width:auto; }
+.key-row { display:flex; gap:10px; margin-top:10px; } .key-row input { flex:1; } .key-row select { width:140px; }
+.hint { font-size:13px; color:var(--muted); } .hint a { color:var(--green); }
+.badge { display:inline-block; padding:5px 12px; border-radius:999px; font-size:12px; font-weight:700; letter-spacing:.04em; }
+.badge.demo { background:#3a2b00; color:var(--yellow); } .badge.live { background:#00331f; color:var(--green); }
+.cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:12px; }
+.card { background:var(--panel2); border:1px solid var(--border); border-radius:10px; padding:14px; }
+.card span { display:block; color:var(--muted); font-size:13px; } .card.wide { grid-column:1/-1; }
+.big { font-size:24px; } .good { color:var(--green); } .bad { color:var(--red); }
+.meta { color:var(--muted); font-size:13px; }
+canvas { width:100%; background:var(--panel2); border:1px solid var(--border); border-radius:10px; }
+.legend { color:var(--muted); font-size:13px; } .sw { display:inline-block; width:12px; height:3px; vertical-align:middle; } .sw.green { background:var(--green); } .sw.yellow { background:var(--yellow); }
+.disclaimer { background:#2a1414; border:1px solid #5a2222; border-radius:8px; padding:12px; font-size:14px; }
+footer { color:var(--muted); font-size:13px; padding:0 20px 40px; }
+@media (max-width:600px){ h1{font-size:32px;} .panel{padding:16px;} }
