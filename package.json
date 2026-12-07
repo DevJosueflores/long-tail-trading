@@ -1,0 +1,1 @@
+{"description":"Solana LP position planner & DEX backtester — Long Tail Hackathon (Superteam x CoinGecko), Trading track","name":"long-tail-trading","scripts":{"serve":"python3 -m http.server 8000 --directory src","test":"node --test tests/math.test.js"},"type":"module","version":"0.1.0"}

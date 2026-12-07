@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Long Tail Trading — Solana LP Planner &amp; DEX Backtester</title>
+<meta name="description" content="Plan LP positions on Solana (Raydium / Orca / Meteora) and backtest them against CoinGecko price history: impermanent loss, fees, LP vs HODL.">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <p class="eyebrow">LONG TAIL HACKATHON · SUPERTEAM × COINGECKO · TRADING TRACK</p>
+    <h1>Long Tail Trading</h1>
+    <p class="sub">LP position planner &amp; DEX backtester for Solana. Pick a pool, replay real price history, and see — before you deposit — whether fees beat impermanent loss.</p>
+    <p class="chips"><span>Raydium</span><span>Orca</span><span>Meteora</span><span>CoinGecko API</span><span>Solana</span></p>
+  </div>
+</header>
+
+<!-- Presentation + live demo loop (Josué's standard) -->
+<section class="wrap demo-loop" id="presentation" aria-label="Live demo loop">
+  <h2>See it in action — live demo loop</h2>
+  <div class="loop-card">
+    <canvas id="loop-chart" height="180" aria-label="Demo price chart"></canvas>
+    <div class="loop-body">
+      <h3 id="loop-title">1 · Pick a pool</h3>
+      <p id="loop-text"></p>
+      <p class="loop-token" id="loop-token"></p>
+      <div class="loop-progress"><div id="loop-progress"></div></div>
+      <div class="loop-controls">
+        <button id="loop-toggle" type="button">⏸ Pause</button>
+        <span class="dots">
+          <button class="loop-dot active" data-i="0" aria-label="Step 1"></button>
+          <button class="loop-dot" data-i="1" aria-label="Step 2"></button>
+          <button class="loop-dot" data-i="2" aria-label="Step 3"></button>
+          <button class="loop-dot" data-i="3" aria-label="Step 4"></button>
+        </span>
+        <button id="enter-demo" type="button" class="primary">Enter live demo →</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<main class="wrap" id="app">
+  <section class="panel controls" aria-label="Backtest controls">
+    <h2>Backtest an LP position</h2>
+    <div class="grid">
+      <label>Token / Pool
+        <select id="token"></select>
+      </label>
+      <label>DEX
+        <select id="pool"></select>
+      </label>
+      <label>Fee tier
+        <select id="fee"></select>
+      </label>
+      <label>Deposit (USD)
+        <input id="amount" type="number" value="1000" min="10" step="10">
+      </label>
+      <label>History
+        <select id="days">
+          <option value="7">7 days</option>
+          <option value="30">30 days</option>
+          <option value="90" selected>90 days</option>
+          <option value="180">180 days</option>
+          <option value="365">365 days</option>
+        </select>
+      </label>
+      <label>Range low (% vs entry)
+        <input id="lower" type="number" value="-20" step="5">
+      </label>
+      <label>Range high (% vs entry)
+        <input id="upper" type="number" value="25" step="5">
+      </label>
+      <label>Pool TVL (USD)
+        <input id="tvl" type="number" value="1000000" step="10000">
+      </label>
+      <label>Pool daily volume (USD)
+        <input id="volume" type="number" value="500000" step="10000">
+      </label>
+    </div>
+
+    <fieldset class="source">
+      <legend>Price data source</legend>
+      <label><input type="radio" name="source" id="source-demo" checked> Demo data — sample prices, works offline, no key needed</label>
+      <label><input type="radio" name="source" id="source-live"> Live — CoinGecko API (public endpoint, or your key below)</label>
+      <div class="key-row">
+        <input id="api-key" type="password" placeholder="CoinGecko API key (optional — stored only in your browser)" autocomplete="off">
+        <select id="key-kind" aria-label="Key type">
+          <option value="demo">Demo key</option>
+          <option value="pro">Pro key</option>
+        </select>
+      </div>
+      <p class="hint">No key? Live mode still works on CoinGecko's public endpoint (lower rate limit). With a key the limit is higher. Get one free at <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">coingecko.com/en/api</a>. Cached 10 min; on 429 we wait for Retry-After (max 2 retries), then fall back to demo data.</p>
+    </fieldset>
+
+    <button id="run" type="button" class="primary big-btn">▶ Run backtest</button>
+    <p id="status" role="status"></p>
+    <p><span id="badge" class="badge demo">DEMO DATA — sample prices, not live</span></p>
+  </section>
+
+  <section class="panel results" aria-label="Backtest results">
+    <h2>Result</h2>
+    <div class="cards">
+      <div class="card"><span>LP value + fees</span><strong id="res-lp" class="big">—</strong></div>
+      <div class="card"><span>HODL value</span><strong id="res-hodl" class="big">—</strong></div>
+      <div class="card"><span>Impermanent loss</span><strong id="res-il" class="big bad">—</strong></div>
+      <div class="card"><span>Fees earned</span><strong id="res-fees" class="big good">—</strong></div>
+      <div class="card wide"><span>Net vs HODL</span><strong id="res-net" class="big">—</strong><p id="res-verdict"></p></div>
+    </div>
+    <p id="res-meta" class="meta"></p>
+    <h3>Price history</h3>
+    <canvas id="chart-price" height="220"></canvas>
+    <h3>LP vs HODL over time</h3>
+    <canvas id="chart-lp" height="220"></canvas>
+    <p class="legend"><span class="sw green"></span> LP &nbsp; <span class="sw yellow"></span> HODL</p>
+  </section>
+
+  <section class="panel">
+    <h2>How it works</h2>
+    <ol>
+      <li>We fetch price history from CoinGecko (<code>/coins/{id}/market_chart</code>) — or use labelled sample data in demo mode.</li>
+      <li>We replay the prices through constant-product (Raydium) or concentrated-liquidity (Orca / Meteora) math — see <a href="../docs/backtest-math.md">docs/backtest-math.md</a>.</li>
+      <li>Fees accrue only while the price is inside your range, as <code>daily volume × fee tier × (your deposit / TVL)</code>.</li>
+    </ol>
+    <p class="disclaimer"><strong>Not financial advice.</strong> Backtests use past prices and simplified fee/volume assumptions; they do not predict future returns. Concentrated-liquidity ranges, Meteora DLMM bins and real pool volume are simplified — read the docs for the exact model.</p>
+  </section>
+</main>
+<footer class="wrap"><p>Long Tail Trading — Long Tail Hackathon (Superteam × CoinGecko), Trading track. Built for Josué. Data: CoinGecko API. Not financial advice.</p></footer>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
